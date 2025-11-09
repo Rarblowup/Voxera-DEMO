@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>VOXERA: AI Call Coach</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --bg-color: #000000;
+        --text-color: #FFFFFF;
+        --text-secondary: #a1a1aa; /* zinc-400 */
+        --text-tertiary: #71717a; /* zinc-500 */
+        --surface-1: #111111;
+        --surface-2: #1c1c1c;
+        --surface-3: #27272a;
+        --border-color: #3f3f46;
+        --primary-accent-bg: #FFFFFF;
+        --primary-accent-text: #000000;
+        --secondary-accent-bg: #3f3f46;
+        --secondary-accent-text: #FFFFFF;
+        --danger-color: #ef4444;
+        --success-color: #22c55e;
+        --warning-color: #f59e0b;
+        --ios-bg: #000000;
+        --ios-display-text: #FFFFFF;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        transition: background-color 0.3s ease, color 0.3s ease;
+        overscroll-behavior: none;
+      }
+      
+      body.light-theme {
+        --bg-color: #F7F7F8;
+        --text-color: #1A1A1A;
+        --text-secondary: #52525B;
+        --text-tertiary: #71717A;
+        --surface-1: #FFFFFF;
+        --surface-2: #F1F1F3;
+        --surface-3: #E8E8EA;
+        --border-color: #E4E4E7;
+        --primary-accent-bg: #18181B;
+        --primary-accent-text: #FFFFFF;
+        --secondary-accent-bg: #E8E8EA;
+        --secondary-accent-text: #18181B;
+        --danger-color: #dc2626;
+        --success-color: #16a34a;
+        --warning-color: #d97706;
+        --ios-bg: #F9F9F9;
+        --ios-display-text: #000000;
+      }
+
+      /* Light Theme: Base Overrides */
+      .light-theme .bg-black { background-color: var(--bg-color) !important; }
+      .light-theme .text-white { color: var(--text-color) !important; }
+      .light-theme .text-zinc-100, .light-theme .text-zinc-200, .light-theme .text-zinc-300 { color: var(--text-color) !important; }
+      .light-theme .text-zinc-400, .light-theme .text-gray-400 { color: var(--text-secondary) !important; }
+      .light-theme .text-zinc-500, .light-theme .text-gray-500 { color: var(--text-tertiary) !important; }
+      .light-theme .border-zinc-800, .light-theme .border-zinc-700, .light-theme .border-gray-700 { border-color: var(--border-color) !important; }
+      .light-theme .divide-zinc-800 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-color) !important; }
+
+      /* Light Theme: Surface Overrides */
+      .light-theme .bg-zinc-900, .light-theme .bg-zinc-900\/70, .light-theme .bg-gray-900\/50, .light-theme .bg-zinc-900\/80 { background-color: var(--surface-3) !important; }
+      .light-theme .bg-zinc-800, .light-theme .bg-gray-800\/50 { background-color: var(--surface-2) !important; }
+      .light-theme .bg-zinc-700, .light-theme .bg-gray-700 { background-color: var(--surface-3) !important; color: var(--text-color) !important; }
+      .light-theme .hover\:bg-zinc-800:hover, .light-theme .hover\:bg-zinc-800\/60:hover { background-color: var(--surface-2) !important; }
+      .light-theme .hover\:bg-zinc-600:hover, .light-theme .hover\:bg-gray-600:hover { background-color: #E5E5E5 !important; }
+
+      /* Light Theme: Shadow Overrides for depth */
+      .light-theme .shadow-2xl, .light-theme .shadow-black, .light-theme .shadow-black\/20, .light-theme .shadow-black\/50, .light-theme .shadow-gray-900\/50, .light-theme .shadow-lg { 
+          box-shadow: 0 4px 12px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.02) !important; 
+      }
+       .light-theme .border { border-width: 1px; }
+
+      @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.5), 0 0 25px rgba(255, 255, 255, 0.3); transform: scale(1); } 50% { box-shadow: 0 0 25px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.5); transform: scale(1.05); } }
+      .animate-pulse-glow { animation: pulse-glow 3s infinite ease-in-out; }
+
+      @keyframes pulse-glow-light { 0%, 100% { box-shadow: 0 0 12px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 0, 0, 0.04); transform: scale(1); } 50% { box-shadow: 0 0 20px rgba(0, 0, 0, 0.12), 0 0 35px rgba(0, 0, 0, 0.08); transform: scale(1.03); } }
+      .light-theme button.animate-pulse-glow {
+        background-color: var(--primary-accent-bg) !important;
+        color: var(--primary-accent-text) !important;
+        animation: pulse-glow-light 2.5s infinite ease-in-out;
+      }
+      .light-theme button.animate-pulse-glow .text-white {
+        color: var(--primary-accent-text) !important;
+      }
+      .light-theme .bg-white.text-black { background-color: var(--primary-accent-bg) !important; color: var(--primary-accent-text) !important; }
+
+      @keyframes silver-glow { 0%, 100% { box-shadow: 0 0 20px rgba(192, 192, 192, 0.4), 0 0 30px rgba(192, 192, 192, 0.2), inset 0 0 10px rgba(255, 255, 255, 0.1); } 50% { box-shadow: 0 0 30px rgba(192, 192, 192, 0.7), 0 0 50px rgba(192, 192, 192, 0.4), inset 0 0 15px rgba(255, 255, 255, 0.2); } }
+      .animate-silver-glow { animation: silver-glow 4s infinite ease-in-out; }
+
+      @keyframes silver-glow-light { 0%, 100% { border-color: #d1d5db; box-shadow: 0 0 15px rgba(0,0,0,0.06); } 50% { border-color: #9ca3af; box-shadow: 0 0 25px rgba(0,0,0,0.1); } }
+      .light-theme .animate-silver-glow { animation: silver-glow-light 4s infinite ease-in-out; }
+      
+      @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+      .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
+      @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+      .animate-fade-out { animation: fade-out 0.5s ease-out forwards; }
+
+      .fade-in-delay-1 { animation-delay: 0.2s; opacity: 0; }
+      .fade-in-delay-2 { animation-delay: 0.4s; opacity: 0; }
+      .fade-in-delay-3 { animation-delay: 0.6s; opacity: 0; }
+      .fade-in-delay-4 { animation-delay: 0.8s; opacity: 0; }
+      
+      /* Light Theme: Component-specific overrides */
+      .light-theme .text-green-400 { color: var(--success-color) !important; }
+      .light-theme .text-yellow-400 { color: var(--warning-color) !important; }
+      .light-theme .bg-red-600 { background-color: var(--danger-color) !important; }
+      .light-theme .hover\:bg-red-700:hover { filter: brightness(0.95); }
+      .light-theme .shadow-\[0_0_20px_rgba\(255\,0\,0\,0\.5\)\] { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3) !important; }
+      .light-theme .wave-emoji { filter: saturate(0.8) brightness(0.95) !important; }
+      .light-theme .score-bar-progress { background-color: var(--text-color) !important; box-shadow: 0 0 8px rgba(0,0,0,0.15) !important; }
+      .light-theme .focus-within\:text-white:focus-within { color: var(--text-color) !important; }
+      .light-theme .focus\:border-zinc-500:focus { border-color: var(--text-secondary) !important; }
+      .light-theme .transcript-bubble-user { background-color: var(--primary-accent-bg) !important; color: var(--primary-accent-text) !important; }
+      .light-theme .transcript-bubble-ai { background-color: var(--surface-3) !important; color: var(--text-color) !important; }
+      .light-theme .peer-checked\:bg-zinc-500 { background-color: var(--success-color) !important; }
+      .light-theme .hover\:text-white:hover { color: var(--text-color) !important; }
+
+      /* Light Theme: Analytics Graph */
+      .light-theme polyline[stroke="#FFFFFF"] { stroke: var(--text-color); filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1)); }
+      .light-theme polyline[stroke="#a1a1aa"] { stroke: var(--text-secondary); }
+      .light-theme polyline[stroke="#71717a"] { stroke: var(--text-tertiary); }
+      .light-theme line[stroke="#3f3f46"] { stroke: var(--border-color); }
+      .light-theme g.text-zinc-500 { fill: var(--text-tertiary); }
+      .light-theme circle[fill="#FFFFFF"] { fill: var(--text-color); }
+      .light-theme circle[fill="#a1a1aa"] { fill: var(--text-secondary); }
+      .light-theme circle[fill="#71717a"] { fill: var(--text-tertiary); }
+      .light-theme circle[stroke="#0B0B0B"] { stroke: var(--surface-1); }
+
+      /* Premium Animation Gating */
+      .free-tier .premium-animation {
+        animation: none !important;
+        opacity: 1 !important; /* Reset opacity from animations like fade-in */
+        transform: none !important; /* Reset transforms from animations */
+        transition-property: none !important; /* Disable transitions */
+      }
+      .free-tier .premium-animation:hover {
+        transform: none !important; /* Specifically disable hover transforms */
+      }
+      
+      @keyframes parallax-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      .animate-parallax-rise { animation: parallax-rise 0.8s ease-out forwards; opacity: 0; }
+
+      @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+      .animate-slide-up { animation: slide-up 0.3s ease-out forwards; }
+      @keyframes slide-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+      .animate-slide-down { animation: slide-down 0.3s ease-out forwards; }
+
+      /* Calculator */
+      .calc-button { border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-weight: 500; transition: filter 0.2s; }
+      .calc-button:active { filter: brightness(1.2); }
+      .light-theme .calc-button:active { filter: brightness(0.95); }
+
+      .ios-variant-dark { background-color: #333333; color: white; }
+      .light-theme .ios-variant-dark { background-color: #F0F0F0; color: black; }
+
+      .ios-variant-light { background-color: #A5A5A5; color: black; }
+      .light-theme .ios-variant-light { background-color: #E0E0E0; color: black; }
+
+      .ios-variant-orange { background-color: #FF9500; color: white; }
+      .light-theme .ios-variant-orange { background-color: #FF9500; color: white; }
+
+      .bg-\[\--ios-bg\] { background-color: var(--ios-bg); }
+      .text-\[\--ios-display-text\] { color: var(--ios-display-text); }
+
+
+      /* Reduce Motion Accessibility */
+      body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0s !important;
+        scroll-behavior: auto !important;
+        animation: none !important;
+      }
+      
+      /* FIX: When reduce motion is enabled, elements with entrance animations
+         (like fade-in or slide-up) should be visible immediately. This rule
+         resets their initial animated state (e.g., opacity: 0 or transform)
+         to ensure they are not hidden when `animation: none` is active. */
+      body.reduce-motion .animate-parallax-rise,
+      body.reduce-motion .animate-fade-in,
+      body.reduce-motion [class*="fade-in-delay-"],
+      body.reduce-motion .animate-slide-up,
+      body.reduce-motion .animate-slide-down {
+        opacity: 1;
+        transform: none;
+      }
+
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.29.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@supabase/supabase-js": "https://aistudiocdn.com/@supabase/supabase-js@^2.80.0"
+  }
+}
+</script>
+</head>
+  <body class="bg-black text-white font-sans">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "Copy of VOXERA: AI Call Coach DEMO",
+  "description": "An AI Call Coach that helps users master real-world conversations through interactive voice calls with AI, featuring a cinematic black-and-white UI and real-time feedback.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
